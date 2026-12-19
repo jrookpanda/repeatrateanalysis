@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>អត្រាថតឡើងវិញ • Reject Rate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'media', theme: { extend: { fontFamily: { sans: ['"Noto Sans Khmer"', 'Inter', 'sans-serif'] } } } };</script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+  <div class="max-w-xl mx-auto px-4 py-6 space-y-4">
+    <header class="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div>
+        <span class="inline-block rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200 text-xs font-semibold px-3 py-0.5 mb-1">RAD-QI-REJ-001-v1.0 • Tool 10</span>
+        <h1 class="text-xl font-bold">អត្រាថតឡើងវិញ <span class="block text-xs font-medium text-slate-500">Repeat / Reject Rate (Target &lt; 5%)</span></h1>
+      </div>
+      <button type="button" id="csv10" class="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold">CSV</button>
+    </header>
+    <form id="f10" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+      <div class="grid grid-cols-3 gap-2">
+        <input id="mod10" value="XR" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm" />
+        <input id="tot10" type="number" min="1" required placeholder="សរុប • Total" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm" />
+        <input id="rej10" type="number" min="0" required placeholder="Reject" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm" />
+      </div>
+      <select id="cause10" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm">
+        <option value="POSITION">ទីតាំង • Positioning</option>
+        <option value="MOTION">ចលនា • Motion</option>
+        <option value="EXPOSURE">កម្រិតពន្លឺ • Exposure</option>
+      </select>
+      <button class="w-full rounded-xl bg-sky-600 text-white py-2.5 text-xs font-bold">គណនា និងរក្សាទុក • Calculate</button>
+    </form>
+    <div id="list10" class="space-y-2 text-xs"></div>
+  </div>
+  <script>
+    const K10 = 'rad_tool10_rej_v1';
+    const load = () => JSON.parse(localStorage.getItem(K10) || '[]');
+    const render = () => { document.getElementById('list10').innerHTML = load().slice(0,15).map(r => `<div class="rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 flex justify-between"><span><b>${r.mod}</b> ${r.rej}/${r.tot} • ${r.cause}</span><span class="font-bold ${r.pct>=5?'text-rose-600':'text-emerald-600'}">${r.pct}%</span></div>`).join(''); };
+    f10.addEventListener('submit', e => { e.preventDefault(); const tot = +tot10.value, rej = +rej10.value, pct = ((rej/tot)*100).toFixed(1); const logs = load(); logs.unshift({ mod: mod10.value.trim(), tot, rej, pct: +pct, cause: cause10.value }); localStorage.setItem(K10, JSON.stringify(logs)); render(); f10.reset(); });
+    csv10.addEventListener('click', () => { const r = load(); if (!r.length) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([['mod,tot,rej,pct,cause', ...r.map(x => `${x.mod},${x.tot},${x.rej},${x.pct},${x.cause}`)].join('\n')], {type:'text/csv'})); a.download='tool10_reject.csv'; a.click(); });
+    render();
+  </script>
+</body>
+</html>
